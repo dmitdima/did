@@ -45,6 +45,8 @@
       }
       const png192 = renderPngIcon(192);
       const png512 = renderPngIcon(512);
+      const icon192Url = "https://placehold.co/192x192/e5b84b/111114.png?text=DID";
+      const icon512Url = "https://placehold.co/512x512/e5b84b/111114.png?text=DID";
       const manifestObj = {
         id: "./",
         name: "DID — Международный мессенджер",
@@ -58,13 +60,13 @@
         theme_color: "#0b0b0d",
         icons: [
           {
-            src: png192,
+            src: icon192Url,
             sizes: "192x192",
             type: "image/png",
             purpose: "any"
           },
           {
-            src: png512,
+            src: icon512Url,
             sizes: "512x512",
             type: "image/png",
             purpose: "any maskable"
