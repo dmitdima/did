@@ -116,9 +116,19 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .toast-anim { animation: toastIn 0.22s ease-out; }
+
+    .mobile-safe-height {
+      height: 100vh;
+      height: 100dvh;
+    }
+    @media (max-width: 767px) {
+      .mobile-composer {
+        padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
   </style>
 </head>
-<body class="h-screen w-screen overflow-hidden flex flex-col">
+<body class="mobile-safe-height w-screen overflow-hidden flex flex-col">
 
   <!-- Всплывающие уведомления -->
   <div id="toast" class="fixed top-4 right-4 z-[95] hidden max-w-sm elevated border px-4 py-3 rounded-2xl shadow-2xl cursor-pointer toast-anim">
@@ -289,7 +299,7 @@
   </div>
 
   <!-- ОСНОВНОЙ ЭКРАН МЕССЕНДЖЕРА -->
-  <div id="app-screen" class="hidden flex-1 flex h-screen overflow-hidden">
+  <div id="app-screen" class="hidden flex-1 flex mobile-safe-height overflow-hidden">
 
     <!-- ЛЕВАЯ ПАНЕЛЬ: ЧАТЫ И КОНТАКТЫ -->
     <aside id="chats-pane" class="w-full md:w-80 lg:w-96 panel border-r flex flex-col shrink-0 h-full">
@@ -390,7 +400,7 @@
         <div id="messages-list" class="flex-1 overflow-y-auto scrollbar-thin p-4 space-y-2.5 flex flex-col"></div>
 
         <!-- Поле ввода / Запись голосового -->
-        <div class="panel border-t p-3 shrink-0">
+        <div class="panel border-t p-3 mobile-composer shrink-0">
           <form id="msg-form" class="flex items-center gap-2">
             <input id="msg-input" type="text" placeholder="Сообщение..." autocomplete="off"
               class="flex-1 elevated border rounded-2xl px-4 py-2.5 text-sm outline-none focus:border-[var(--accent)] transition" />
