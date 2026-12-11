@@ -10,90 +10,61 @@
   <link id="did-manifest-link" rel="manifest" />
   <title>DID — Международный мессенджер</title>
   <script>
+    // Инициализация манифеста и Service Worker для корректной работы PWA / оболочки
     (function () {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="112" fill="#e5b84b"/><g fill="none" stroke="#111114" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" transform="translate(96,96) scale(13.333)"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg>`;
-      function renderPngIcon(size) {
-        try {
-          const canvas = document.createElement("canvas");
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          ctx.fillStyle = "#e5b84b";
-          const r = Math.round(size * 0.22);
-          ctx.beginPath();
-          ctx.roundRect(0, 0, size, size, r);
-          ctx.fill();
-
-          const pad = size * 0.24;
-          const linkW = size * 0.34;
-          const linkH = size * 0.18;
-          ctx.strokeStyle = "#111114";
-          ctx.lineWidth = Math.max(4, Math.round(size * 0.055));
-          ctx.lineCap = "round";
-
-          ctx.save();
-          ctx.translate(size * 0.5, size * 0.5);
-          ctx.rotate(-Math.PI / 4);
-          ctx.strokeRect(-linkW * 0.72, -linkH * 0.5, linkW, linkH);
-          ctx.strokeRect(-linkW * 0.28, -linkH * 0.5, linkW, linkH);
-          ctx.restore();
-
-          return canvas.toDataURL("image/png");
-        } catch {
-          return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+      try {
+        const icon192Url = "https://placehold.co/192x192/e5b84b/111114.png?text=DID";
+        const icon512Url = "https://placehold.co/512x512/e5b84b/111114.png?text=DID";
+        const manifestObj = {
+          id: "./",
+          name: "DID — Международный мессенджер",
+          short_name: "DID",
+          description: "Надёжная связь без обрывов, сообщения, голосовые и видеозвонки",
+          start_url: "./",
+          scope: "./",
+          display: "standalone",
+          orientation: "portrait-primary",
+          background_color: "#0b0b0d",
+          theme_color: "#0b0b0d",
+          icons: [
+            {
+              src: icon192Url,
+              sizes: "192x192",
+              type: "image/png",
+              purpose: "any"
+            },
+            {
+              src: icon512Url,
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "any maskable"
+            }
+          ]
+        };
+        const linkEl = document.getElementById("did-manifest-link");
+        if (linkEl) {
+          const manifestBlob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: "application/manifest+json" });
+          linkEl.href = URL.createObjectURL(manifestBlob);
         }
-      }
-      const png192 = renderPngIcon(192);
-      const png512 = renderPngIcon(512);
-      const icon192Url = "https://placehold.co/192x192/e5b84b/111114.png?text=DID";
-      const icon512Url = "https://placehold.co/512x512/e5b84b/111114.png?text=DID";
-      const manifestObj = {
-        id: "./",
-        name: "DID — Международный мессенджер",
-        short_name: "DID",
-        description: "Надёжная связь без обрывов, сообщения, голосовые и видеозвонки",
-        start_url: "./",
-        scope: "./",
-        display: "standalone",
-        orientation: "portrait-primary",
-        background_color: "#0b0b0d",
-        theme_color: "#0b0b0d",
-        icons: [
-          {
-            src: icon192Url,
-            sizes: "192x192",
-            type: "image/png",
-            purpose: "any"
-          },
-          {
-            src: icon512Url,
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "any maskable"
-          }
-        ]
-      };
-      const linkEl = document.getElementById("did-manifest-link");
-      if (linkEl) {
-        linkEl.href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
-      }
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-          const swCode = `
-            self.addEventListener("install", (event) => {
-              self.skipWaiting();
-            });
-            self.addEventListener("activate", (event) => {
-              event.waitUntil(self.clients.claim());
-            });
-            self.addEventListener("fetch", (event) => {
-              // Пропускаем запросы напрямую в сеть, чтобы не мешать Firebase и звонкам WebRTC
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: "application/javascript" });
-          const swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
-        });
+        if ("serviceWorker" in navigator) {
+          window.addEventListener("load", () => {
+            const swCode = `
+              self.addEventListener("install", (event) => {
+                self.skipWaiting();
+              });
+              self.addEventListener("activate", (event) => {
+                event.waitUntil(self.clients.claim());
+              });
+              self.addEventListener("fetch", (event) => {
+              });
+            `;
+            const swBlob = new Blob([swCode], { type: "application/javascript" });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
+          });
+        }
+      } catch (err) {
+        console.warn("Ошибка инициализации манифеста:", err);
       }
     })();
   </script>
@@ -208,6 +179,7 @@
     }
     .toast-anim { animation: toastIn 0.22s ease-out; }
 
+    /* Адаптивная высота экрана и приподнятая строка ввода на телефонах */
     .mobile-safe-height {
       height: 100vh;
       height: 100dvh;
@@ -221,6 +193,10 @@
 </head>
 <body class="mobile-safe-height w-screen overflow-hidden flex flex-col">
 
+  <!-- Скрытые инпуты для выбора фото/видео и музыки/аудио -->
+  <input id="pick-media-file" type="file" accept="image/*,video/*" class="hidden" />
+  <input id="pick-audio-file" type="file" accept="audio/*" class="hidden" />
+
   <!-- Всплывающие уведомления -->
   <div id="toast" class="fixed top-4 right-4 z-[95] hidden max-w-sm elevated border px-4 py-3 rounded-2xl shadow-2xl cursor-pointer toast-anim">
     <div class="flex items-center gap-3">
@@ -232,10 +208,9 @@
     </div>
   </div>
 
-  <!-- ЭКРАН ВХОДА И РЕГИСТРАЦИИ (РАБОТАЕТ БЕЗ ОБЛАКА) -->
+  <!-- ЭКРАН ВХОДА И РЕГИСТРАЦИИ -->
   <div id="auth-screen" class="flex-1 flex items-center justify-center p-4 overflow-y-auto">
     <div class="panel border w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8 relative my-auto">
-      <!-- Логотип DID -->
       <div class="flex items-center gap-3.5 mb-5">
         <div class="w-12 h-12 p-2.5 rounded-2xl accent-bg flex items-center justify-center shadow-lg shrink-0">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -249,7 +224,6 @@
         </div>
       </div>
 
-      <!-- Статус офлайн-входа -->
       <div id="auth-cloud-badge" class="mb-5 text-xs px-3.5 py-2.5 rounded-xl elevated border flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span id="auth-cloud-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
@@ -258,7 +232,6 @@
         <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 shrink-0">Офлайн OK</span>
       </div>
 
-      <!-- Вкладки Вход / Регистрация -->
       <div class="grid grid-cols-2 elevated p-1 rounded-2xl border mb-5">
         <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="py-2.5 text-xs font-bold rounded-xl accent-bg transition">
           Вход
@@ -268,9 +241,7 @@
         </button>
       </div>
 
-      <!-- ФОРМА ВХОДА -->
       <form id="login-form" class="space-y-4">
-        <!-- Быстрый выбор сохранённых аккаунтов -->
         <div id="saved-accounts-box" class="hidden space-y-2"></div>
 
         <div>
@@ -297,7 +268,6 @@
           </div>
         </div>
 
-        <!-- Галочки сохранения данных при входе -->
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <label class="flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
             <input id="login-save-user" type="checkbox" checked class="w-4 h-4 rounded accent-[var(--accent)] cursor-pointer" />
@@ -316,7 +286,6 @@
         </button>
       </form>
 
-      <!-- ФОРМА РЕГИСТРАЦИИ -->
       <form id="register-form" class="hidden space-y-3.5">
         <div class="flex flex-col items-center">
           <label for="reg-avatar-file" class="cursor-pointer group relative">
@@ -368,7 +337,6 @@
           </div>
         </div>
 
-        <!-- Галочки сохранения данных при регистрации -->
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <label class="flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
             <input id="reg-save-user" type="checkbox" checked class="w-4 h-4 rounded accent-[var(--accent)] cursor-pointer" />
@@ -392,9 +360,8 @@
   <!-- ОСНОВНОЙ ЭКРАН МЕССЕНДЖЕРА -->
   <div id="app-screen" class="hidden flex-1 flex mobile-safe-height overflow-hidden">
 
-    <!-- ЛЕВАЯ ПАНЕЛЬ: ЧАТЫ И КОНТАКТЫ -->
+    <!-- ЛЕВАЯ ПАНЕЛЬ -->
     <aside id="chats-pane" class="w-full md:w-80 lg:w-96 panel border-r flex flex-col shrink-0 h-full">
-      <!-- Шапка -->
       <div class="px-3.5 py-3 border-b border-theme flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div id="my-avatar-top" onclick="openSettingsModal('profile')" class="w-10 h-10 rounded-full accent-bg flex items-center justify-center font-bold text-sm shrink-0 overflow-hidden cursor-pointer shadow"></div>
@@ -412,6 +379,8 @@
         </div>
 
         <div class="flex items-center gap-0.5 shrink-0">
+          <button type="button" onclick="openSettingsModal('permissions')" title="Разрешения приложения"
+            class="p-2 rounded-xl hover-theme text-base transition">🛡️</button>
           <button type="button" id="notif-bell-btn" onclick="requestNotifPermission()" title="Уведомления"
             class="p-2 rounded-xl hover-theme text-base transition">🔔</button>
           <button type="button" onclick="openSettingsModal('theme')" title="Сменить дизайн"
@@ -423,7 +392,6 @@
         </div>
       </div>
 
-      <!-- Поиск по номеру любой страны или @юзернейму -->
       <div class="p-3 border-b border-theme">
         <div class="flex items-center elevated border rounded-xl px-3 py-2 gap-2 focus-within:border-[var(--accent)] transition">
           <span class="text-muted text-sm">🔍</span>
@@ -433,7 +401,6 @@
         </div>
       </div>
 
-      <!-- Переключатель Чаты / Контакты -->
       <div id="sidebar-tabs" class="grid grid-cols-2 border-b border-theme text-xs font-bold">
         <button type="button" id="stab-chats-btn" onclick="switchSidebarTab('chats')" class="py-2.5 border-b-2 border-[var(--accent)] accent-text transition">
           💬 Чаты
@@ -444,7 +411,6 @@
         </button>
       </div>
 
-      <!-- Результаты поиска / Список чатов / Список контактов -->
       <div id="search-results-box" class="hidden flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1"></div>
       <div id="chat-list" class="flex-1 overflow-y-auto scrollbar-thin divide-y divide-[var(--border)]"></div>
       <div id="contacts-list" class="hidden flex-1 overflow-y-auto scrollbar-thin divide-y divide-[var(--border)]"></div>
@@ -452,7 +418,6 @@
 
     <!-- ПРАВАЯ ПАНЕЛЬ: АКТИВНЫЙ ЧАТ -->
     <main id="chat-pane" class="hidden md:flex flex-1 flex-col h-full overflow-hidden relative">
-      <!-- Пустое состояние -->
       <div id="chat-empty" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
         <div class="w-20 h-20 rounded-3xl elevated border flex items-center justify-center mb-4 accent-text shadow-xl">
           <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -464,9 +429,11 @@
         <p class="text-xs text-muted max-w-xs leading-relaxed">
           Найдите собеседника по номеру любой страны мира или @юзернейму слева, чтобы писать, отправлять голосовые и звонить по видео.
         </p>
+        <button type="button" onclick="openSettingsModal('permissions')" class="mt-4 px-4 py-2 rounded-xl elevated border hover-theme text-xs font-bold">
+          🛡️ Центр разрешений (Камера, Микрофон, Геолокация, Файлы)
+        </button>
       </div>
 
-      <!-- Контейнер открытого чата -->
       <div id="chat-active" class="hidden flex-1 flex flex-col h-full overflow-hidden">
         <header class="panel border-b px-3 sm:px-5 py-3 flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-3 min-w-0">
@@ -481,6 +448,8 @@
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button type="button" id="btn-contact-toggle" onclick="togglePeerContact()" title="Добавить или удалить контакт"
               class="px-2.5 py-2 rounded-xl elevated border hover-theme text-xs font-bold transition active:scale-95">⭐</button>
+            <button type="button" onclick="openSettingsModal('permissions')" title="Разрешения (микрофон, камера, местоположение, файлы)"
+              class="p-2.5 rounded-xl elevated border hover-theme text-base transition active:scale-95">🛡️</button>
             <button type="button" onclick="startCall('audio')" title="Аудиозвонок"
               class="p-2.5 rounded-xl elevated border hover-theme text-base transition active:scale-95">📞</button>
             <button type="button" onclick="startCall('video')" title="Видеозвонок"
@@ -490,15 +459,25 @@
 
         <div id="messages-list" class="flex-1 overflow-y-auto scrollbar-thin p-4 space-y-2.5 flex flex-col"></div>
 
-        <!-- Поле ввода / Запись голосового -->
+        <!-- Поле ввода / Вложения / Голосовое -->
         <div class="panel border-t p-3 mobile-composer shrink-0">
-          <form id="msg-form" class="flex items-center gap-2">
+          <div id="perm-helper-banner" class="hidden mb-2 px-3 py-2 rounded-xl elevated border border-amber-500/40 text-[11px] text-amber-300 flex items-center justify-between gap-2">
+            <span id="perm-helper-text">Микрофон или камера недоступны в оболочке.</span>
+            <button type="button" onclick="openSettingsModal('permissions')" class="px-2.5 py-1 rounded-lg accent-bg font-bold shrink-0">Разрешения</button>
+          </div>
+          <form id="msg-form" class="flex items-center gap-1.5 sm:gap-2">
+            <button type="button" onclick="triggerMediaPicker()" title="Фото и видео"
+              class="p-2.5 rounded-2xl elevated border hover-theme text-base shrink-0 transition active:scale-95">🖼️</button>
+            <button type="button" onclick="triggerAudioPicker()" title="Музыка и аудио"
+              class="p-2.5 rounded-2xl elevated border hover-theme text-base shrink-0 transition active:scale-95">🎵</button>
+            <button type="button" onclick="sendCurrentLocation()" title="Отправить местоположение"
+              class="p-2.5 rounded-2xl elevated border hover-theme text-base shrink-0 transition active:scale-95">📍</button>
             <input id="msg-input" type="text" placeholder="Сообщение..." autocomplete="off"
-              class="flex-1 elevated border rounded-2xl px-4 py-2.5 text-sm outline-none focus:border-[var(--accent)] transition" />
+              class="flex-1 min-w-0 elevated border rounded-2xl px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent)] transition" />
             <button type="button" id="voice-start-btn" onclick="startVoiceRecording()" title="Записать голосовое"
               class="p-2.5 rounded-2xl elevated border hover-theme text-lg shrink-0 transition active:scale-95">🎤</button>
             <button type="submit" title="Отправить"
-              class="px-4 py-2.5 rounded-2xl accent-bg font-bold text-sm shrink-0 shadow transition active:scale-95">➤</button>
+              class="px-3.5 py-2.5 rounded-2xl accent-bg font-bold text-sm shrink-0 shadow transition active:scale-95">➤</button>
           </form>
 
           <div id="voice-rec-bar" class="hidden flex items-center justify-between gap-3 elevated border rounded-2xl px-4 py-2">
@@ -516,7 +495,7 @@
     </main>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА СТРАНЫ (ВСЕ СТРАНЫ МИРА) -->
+  <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА СТРАНЫ -->
   <div id="country-modal" class="hidden fixed inset-0 z-[85] bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="panel border w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
       <div class="px-5 py-4 border-b border-theme flex items-center justify-between">
@@ -544,7 +523,7 @@
     </div>
   </div>
 
-  <!-- АКТИВНЫЙ ЗВОНОК (АУДИО / ВИДЕО + МЕЖСЕТЕВОЙ МАРШРУТ) -->
+  <!-- АКТИВНЫЙ ЗВОНОК -->
   <div id="call-overlay" class="hidden fixed inset-0 z-[80] bg-[#070709] text-white flex flex-col">
     <div class="relative flex-1 flex items-center justify-center overflow-hidden">
       <video id="remote-video" autoplay playsinline class="w-full h-full object-cover hidden"></video>
@@ -565,7 +544,6 @@
       </div>
     </div>
 
-    <!-- Кнопки управления звонком -->
     <div class="py-6 px-4 bg-gradient-to-t from-black via-black/90 to-transparent flex items-center justify-center gap-3.5 sm:gap-5">
       <button type="button" id="btn-toggle-mic" onclick="toggleMic()" title="Микрофон" class="w-13 h-13 p-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-xl flex items-center justify-center transition active:scale-95">🎙️</button>
       <button type="button" id="btn-toggle-cam" onclick="toggleCam()" title="Камера" class="hidden w-13 h-13 p-3.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-xl flex items-center justify-center transition active:scale-95">📹</button>
@@ -575,7 +553,7 @@
     </div>
   </div>
 
-  <!-- НАСТРОЙКИ (ПРОФИЛЬ / ДИЗАЙН / ОБЛАКО / СЕТЬ TURN) -->
+  <!-- НАСТРОЙКИ -->
   <div id="settings-modal" class="hidden fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="panel border w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
       <div class="px-5 py-4 border-b border-theme flex items-center justify-between">
@@ -583,11 +561,12 @@
         <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover-theme text-muted">✕</button>
       </div>
 
-      <div class="flex border-b border-theme text-xs font-semibold">
-        <button type="button" onclick="switchSettingsTab('profile')" data-stab="profile" class="stab-btn flex-1 py-3 border-b-2 transition">Профиль</button>
-        <button type="button" onclick="switchSettingsTab('theme')" data-stab="theme" class="stab-btn flex-1 py-3 border-b-2 transition">Дизайн</button>
-        <button type="button" onclick="switchSettingsTab('cloud')" data-stab="cloud" class="stab-btn flex-1 py-3 border-b-2 transition">Облако</button>
-        <button type="button" onclick="switchSettingsTab('network')" data-stab="network" class="stab-btn flex-1 py-3 border-b-2 transition">Сеть / TURN</button>
+      <div class="flex border-b border-theme text-xs font-semibold overflow-x-auto">
+        <button type="button" onclick="switchSettingsTab('profile')" data-stab="profile" class="stab-btn flex-1 py-3 px-2 border-b-2 transition whitespace-nowrap">Профиль</button>
+        <button type="button" onclick="switchSettingsTab('permissions')" data-stab="permissions" class="stab-btn flex-1 py-3 px-2 border-b-2 transition whitespace-nowrap">Разрешения</button>
+        <button type="button" onclick="switchSettingsTab('theme')" data-stab="theme" class="stab-btn flex-1 py-3 px-2 border-b-2 transition whitespace-nowrap">Дизайн</button>
+        <button type="button" onclick="switchSettingsTab('cloud')" data-stab="cloud" class="stab-btn flex-1 py-3 px-2 border-b-2 transition whitespace-nowrap">Облако</button>
+        <button type="button" onclick="switchSettingsTab('network')" data-stab="network" class="stab-btn flex-1 py-3 px-2 border-b-2 transition whitespace-nowrap">Сеть / TURN</button>
       </div>
 
       <div class="p-5 overflow-y-auto scrollbar-thin space-y-4">
@@ -618,7 +597,6 @@
             <button type="button" onclick="saveProfileEdits()" class="px-5 py-2.5 rounded-xl accent-bg text-xs font-bold shadow">Сохранить профиль</button>
           </div>
 
-          <!-- Смена пароля -->
           <div class="pt-3 border-t border-theme space-y-2.5">
             <div class="text-xs font-bold uppercase tracking-wide text-muted">Смена пароля</div>
             <div class="relative">
@@ -639,6 +617,24 @@
               <button type="button" onclick="changeUserPassword()" class="px-4 py-2 rounded-xl elevated border hover-theme text-xs font-bold">Сменить пароль</button>
             </div>
           </div>
+        </div>
+
+        <!-- ВКЛАДКА: РАЗРЕШЕНИЯ -->
+        <div id="stab-permissions" class="hidden space-y-3">
+          <div class="p-3 rounded-2xl elevated border text-xs text-muted leading-relaxed">
+            Нажмите <strong class="text-[var(--text-main)]">«Запросить все»</strong> для проверки веб-разрешений. Пункты в системном меню MIUI/Android (Камера, Контакты, Местоположение, Микрофон, Музыка и аудио, Телефон, Уведомления, Фото и видео) задаются в <code class="accent-text">AndroidManifest.xml</code> при сборке APK.
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="requestAllWebPermissions()" class="px-4 py-2 rounded-xl accent-bg text-xs font-bold shadow">
+              🛡️ Запросить все доступные
+            </button>
+            <button type="button" onclick="refreshPermissionsStatus()" class="px-3 py-2 rounded-xl elevated border hover-theme text-xs font-bold">
+              ↻ Обновить статус
+            </button>
+          </div>
+
+          <div id="permissions-list" class="space-y-2"></div>
         </div>
 
         <!-- ВКЛАДКА: ДИЗАЙН -->
@@ -721,7 +717,7 @@
           </div>
         </div>
 
-        <!-- ВКЛАДКА: СЕТЬ / TURN (ДВЕ РАЗНЫЕ СЕТИ) -->
+        <!-- ВКЛАДКА: СЕТЬ / TURN -->
         <div id="stab-network" class="hidden space-y-3.5">
           <div class="p-3.5 rounded-2xl elevated border text-xs text-muted leading-relaxed">
             <strong class="text-[var(--text-main)]">Работа между двумя разными сетями (4G/5G ↔ Wi-Fi):</strong><br>
@@ -1363,6 +1359,264 @@
         btn.title = "Включить уведомления";
       }
     }
+
+    async function queryPermissionState(name) {
+      try {
+        if (navigator.permissions && navigator.permissions.query) {
+          const st = await navigator.permissions.query({ name });
+          return st.state;
+        }
+      } catch {}
+      return "prompt";
+    }
+
+    window.requestCameraPerm = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Камера недоступна", "Разрешите CAMERA в AndroidManifest.xml или откройте в Chrome", null, null, true);
+        return;
+      }
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ video: true });
+        s.getTracks().forEach(t => t.stop());
+        showToast("Камера разрешена", "Доступ к камере получен", me);
+      } catch (e) {
+        showToast("Камера отклонена", e.name || "Нет доступа к камере", null, null, true);
+      }
+      refreshPermissionsStatus();
+    };
+
+    window.requestMicPerm = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Микрофон недоступен", "Разрешите RECORD_AUDIO в AndroidManifest.xml или откройте в Chrome", null, null, true);
+        return;
+      }
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+        s.getTracks().forEach(t => t.stop());
+        showToast("Микрофон разрешён", "Доступ к микрофону получен", me);
+      } catch (e) {
+        showToast("Микрофон отклонен", e.name || "Нет доступа к микрофону", null, null, true);
+      }
+      refreshPermissionsStatus();
+    };
+
+    window.requestLocationPerm = async () => {
+      if (!navigator.geolocation) {
+        showToast("Местоположение недоступно", "Geolocation не поддерживается в этой оболочке", null, null, true);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          showToast("Местоположение разрешено", `Координаты: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`, me);
+          refreshPermissionsStatus();
+        },
+        (err) => {
+          showToast("Местоположение отклонено", err.message || "Доступ запрещён", null, null, true);
+          refreshPermissionsStatus();
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    };
+
+    window.requestContactsPerm = async () => {
+      if (navigator.contacts && typeof navigator.contacts.select === "function") {
+        try {
+          const picked = await navigator.contacts.select(["name", "tel"], { multiple: true });
+          if (picked && picked.length) {
+            showToast("Контакты получены", `Выбрано контактов: ${picked.length}`, me);
+            refreshPermissionsStatus();
+            return;
+          }
+        } catch {}
+      }
+      switchSidebarTab("contacts");
+      closeSettingsModal();
+      showToast("Контакты DID", "Открыт список контактов приложения и системное разрешение READ_CONTACTS в манифесте APK", me);
+    };
+
+    window.triggerAudioPicker = () => {
+      if (!activePeer) {
+        showToast("Выберите чат", "Откройте чат, чтобы отправить аудиофайл", null, null, true);
+        return;
+      }
+      document.getElementById("pick-audio-file").click();
+    };
+
+    window.triggerMediaPicker = () => {
+      if (!activePeer) {
+        showToast("Выберите чат", "Откройте чат, чтобы отправить фото или видео", null, null, true);
+        return;
+      }
+      document.getElementById("pick-media-file").click();
+    };
+
+    document.getElementById("pick-audio-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file || !activePeer) return;
+      if (file.size > 750000) {
+        showToast("Файл большой", "Для мгновенной отправки выберите аудио до ~700 КБ", null, null, true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        await sendMessagePayload({
+          type: "audio_file",
+          audioData: reader.result,
+          fileName: file.name
+        }, `🎵 ${file.name}`);
+        showToast("Аудио отправлено", file.name, me);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("pick-media-file").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file || !activePeer) return;
+      if (file.type.startsWith("image/")) {
+        const imgUrl = await resizeImageToDataURL(file, 800);
+        await sendMessagePayload({
+          type: "image",
+          imageData: imgUrl,
+          fileName: file.name
+        }, `🖼️ Фото: ${file.name}`);
+        showToast("Фото отправлено", file.name, me);
+      } else {
+        if (file.size > 750000) {
+          showToast("Видео большое", "Выберите короткое видео до ~700 КБ", null, null, true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          await sendMessagePayload({
+            type: "video_file",
+            videoData: reader.result,
+            fileName: file.name
+          }, `🎬 Видео: ${file.name}`);
+          showToast("Видео отправлено", file.name, me);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    window.sendCurrentLocation = () => {
+      if (!activePeer) return;
+      if (!navigator.geolocation) {
+        showToast("Геолокация недоступна", "Включите ACCESS_FINE_LOCATION", null, null, true);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          const mapsUrl = `https://maps.google.com/?q=${lat},${lon}`;
+          await sendMessagePayload({
+            type: "location",
+            lat,
+            lon,
+            mapsUrl,
+            text: `📍 Моё местоположение: ${lat}, ${lon}\n${mapsUrl}`
+          }, `📍 Местоположение (${lat}, ${lon})`);
+        },
+        (err) => {
+          showToast("Ошибка геолокации", err.message || "Разрешите доступ к местоположению", null, null, true);
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    };
+
+    window.refreshPermissionsStatus = async () => {
+      const listEl = document.getElementById("permissions-list");
+      if (!listEl) return;
+
+      const camState = await queryPermissionState("camera");
+      const micState = await queryPermissionState("microphone");
+      const geoState = await queryPermissionState("geolocation");
+      const notifState = ("Notification" in window) ? Notification.permission : "unsupported";
+      const hasContactsApi = !!(navigator.contacts && typeof navigator.contacts.select === "function");
+
+      const items = [
+        {
+          icon: "📹",
+          title: "Камера",
+          desc: camState === "granted" ? "Разрешено в браузере/WebView" : "Нужна для видеозвонков и фото • CAMERA",
+          actionLabel: "Запросить",
+          onClick: "requestCameraPerm()"
+        },
+        {
+          icon: "👥",
+          title: "Контакты",
+          desc: hasContactsApi ? "Доступен выбор контактов устройства • READ_CONTACTS" : "Встроенные контакты DID + READ_CONTACTS в манифесте APK",
+          actionLabel: "Открыть",
+          onClick: "requestContactsPerm()"
+        },
+        {
+          icon: "📍",
+          title: "Местоположение",
+          desc: geoState === "granted" ? "Разрешено • ACCESS_FINE_LOCATION" : "Отправка координат в чат • ACCESS_FINE_LOCATION",
+          actionLabel: "Запросить",
+          onClick: "requestLocationPerm()"
+        },
+        {
+          icon: "🎤",
+          title: "Микрофон",
+          desc: micState === "granted" ? "Разрешено • RECORD_AUDIO" : "Голосовые сообщения и звонки • RECORD_AUDIO",
+          actionLabel: "Запросить",
+          onClick: "requestMicPerm()"
+        },
+        {
+          icon: "🎵",
+          title: "Музыка и аудио",
+          desc: "Отправка и воспроизведение аудиофайлов • READ_MEDIA_AUDIO",
+          actionLabel: "Выбрать аудио",
+          onClick: "triggerAudioPicker()"
+        },
+        {
+          icon: "📞",
+          title: "Телефон",
+          desc: "Голосовые звонки DID + CALL_PHONE / READ_PHONE_STATE в APK",
+          actionLabel: "Инфо",
+          onClick: "showToast('Разрешение Телефон', 'Включено в AndroidManifest.xml (CALL_PHONE, READ_PHONE_STATE)', me)"
+        },
+        {
+          icon: "🔔",
+          title: "Уведомления",
+          desc: notifState === "granted" ? "Разрешено • POST_NOTIFICATIONS" : "Оповещения о сообщениях и звонках • POST_NOTIFICATIONS",
+          actionLabel: "Включить",
+          onClick: "requestNotifPermission()"
+        },
+        {
+          icon: "🖼️",
+          title: "Фото и видео",
+          desc: "Отправка фото и видео из галереи • READ_MEDIA_IMAGES / VIDEO",
+          actionLabel: "Выбрать файл",
+          onClick: "triggerMediaPicker()"
+        }
+      ];
+
+      listEl.innerHTML = items.map(it => `
+        <div class="p-3 rounded-xl elevated border flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-xl shrink-0">${it.icon}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(it.title)}</div>
+              <div class="text-[11px] text-muted leading-snug">${escapeHtml(it.desc)}</div>
+            </div>
+          </div>
+          <button type="button" onclick="${it.onClick}" class="px-3 py-1.5 rounded-lg accent-bg text-[11px] font-bold shrink-0">
+            ${escapeHtml(it.actionLabel)}
+          </button>
+        </div>
+      `).join("");
+    };
+
+    window.requestAllWebPermissions = async () => {
+      await requestNotifPermission();
+      await requestMicPerm();
+      await requestCameraPerm();
+      requestLocationPerm();
+    };
 
     window.openCountryPicker = (target) => {
       countryPickerTarget = target;
@@ -2306,6 +2560,34 @@
               <audio controls src="${m.audioData}" class="h-8 max-w-[200px]"></audio>
             </div>
           `;
+        } else if (m.type === "audio_file" && m.audioData) {
+          contentHtml = `
+            <div class="space-y-1 min-w-[210px]">
+              <div class="text-xs font-semibold">🎵 ${escapeHtml(m.fileName || "Аудио")}</div>
+              <audio controls src="${m.audioData}" class="h-8 max-w-[210px]"></audio>
+            </div>
+          `;
+        } else if (m.type === "image" && m.imageData) {
+          contentHtml = `
+            <div class="space-y-1">
+              <img src="${m.imageData}" alt="${escapeHtml(m.fileName || "Фото")}" class="max-w-[240px] max-h-60 rounded-xl object-cover" />
+              ${m.fileName ? `<div class="text-[11px] opacity-80">${escapeHtml(m.fileName)}</div>` : ""}
+            </div>
+          `;
+        } else if (m.type === "video_file" && m.videoData) {
+          contentHtml = `
+            <div class="space-y-1">
+              <video controls src="${m.videoData}" class="max-w-[240px] max-h-60 rounded-xl"></video>
+              ${m.fileName ? `<div class="text-[11px] opacity-80">${escapeHtml(m.fileName)}</div>` : ""}
+            </div>
+          `;
+        } else if (m.type === "location" && m.mapsUrl) {
+          contentHtml = `
+            <div class="space-y-1">
+              <div class="text-sm font-semibold">📍 Местоположение (${escapeHtml(m.lat)}, ${escapeHtml(m.lon)})</div>
+              <a href="${escapeHtml(m.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="underline text-xs break-all">Открыть на карте</a>
+            </div>
+          `;
         } else {
           contentHtml = `<div class="text-sm whitespace-pre-wrap break-words leading-relaxed">${escapeHtml(m.text)}</div>`;
         }
@@ -2381,6 +2663,15 @@
     window.startVoiceRecording = async () => {
       if (!activePeer) return;
       unlockAudio();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const banner = document.getElementById("perm-helper-banner");
+        if (banner) {
+          banner.classList.remove("hidden");
+          document.getElementById("perm-helper-text").textContent = "В этой оболочке WebView отключён доступ к микрофону (getUserMedia).";
+        }
+        showToast("Микрофон заблокирован оболочкой", "Откройте ссылку в Chrome или пересоберите APK с разрешением RECORD_AUDIO", null, null, true);
+        return;
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         voiceChunks = [];
@@ -2855,6 +3146,7 @@
 
       document.getElementById("settings-modal").classList.remove("hidden");
       switchSettingsTab(tab);
+      if (tab === "permissions") refreshPermissionsStatus();
     };
 
     window.closeSettingsModal = () => {
@@ -2862,7 +3154,7 @@
     };
 
     window.switchSettingsTab = (tab) => {
-      ["profile", "theme", "cloud", "network"].forEach(t => {
+      ["profile", "permissions", "theme", "cloud", "network"].forEach(t => {
         document.getElementById("stab-" + t).classList.toggle("hidden", t !== tab);
       });
       document.querySelectorAll(".stab-btn").forEach(btn => {
@@ -2870,6 +3162,7 @@
         btn.style.borderColor = active ? "var(--accent)" : "transparent";
         btn.style.color = active ? "var(--accent)" : "var(--text-muted)";
       });
+      if (tab === "permissions") refreshPermissionsStatus();
     };
 
     window.saveProfileEdits = async () => {
@@ -2993,6 +3286,7 @@
       }
       const res = await Notification.requestPermission();
       updateNotifBellUI();
+      refreshPermissionsStatus();
       if (res === "granted") {
         showToast("DID", "Уведомления и звук включены!", me);
       } else {
